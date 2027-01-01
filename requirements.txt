@@ -1,0 +1,16 @@
+# analysis
+numpy
+pandas
+scipy
+pyproj
+matplotlib
+rasterio
+scikit-learn
+xgboost
+# data access (only needed to rebuild the inputs)
+earthengine-api
+airbase
+pyarrow
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib

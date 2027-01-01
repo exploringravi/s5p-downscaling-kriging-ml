@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper and this repository."
+title: "Code and data: Kriging and machine learning for downscaling satellite air-quality data to 100 m"
+type: software
+authors:
+  - family-names: Pandey
+    given-names: "Ravi Kumar"
+    affiliation: "The Cyprus Institute"
+    orcid: "https://orcid.org/0000-0003-1195-2464"
+  # TODO: add the co-authors here, in the order of the paper
+license: MIT
+version: "1.0.0"
+# TODO after the Zenodo release: add   doi: 10.5281/zenodo.XXXXXXX   and   date-released: YYYY-MM-DD

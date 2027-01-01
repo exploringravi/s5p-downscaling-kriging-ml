@@ -1,0 +1,20 @@
+# credentials: never commit these
+client_secret*.json
+drive_token*.json
+.env
+
+# large inputs and outputs, rebuilt by the scripts
+S5P_downscaling/
+S5P_outcome/
+eea_obs/raw*/
+eea_obs/*_obs*.csv
+eea_obs/metadata.csv
+ne/
+results/*
+!results/reference/
+s5p_pipeline_done.json
+*.log
+*.tif
+
+.venv/
+__pycache__/
