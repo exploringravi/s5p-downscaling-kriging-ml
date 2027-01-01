@@ -26,10 +26,12 @@ MAPS = {"rf_map": "rf_no2", "kriging": "krig", "bilinear": "bilinear", "co_map":
 def check_frozen(d, frozen):
     """The plan was frozen on the 150 Aachen sites whose 7 km cell is in the
     exported grid table. Seven more sites lie in edge cells of the domain and
-    were added to the tests later. This repeats the frozen fit exactly."""
+    were added to the tests later. It also used the built-up fraction computed
+    tile by tile (built_1km_tiled); the tests use the layer computed in one
+    piece (see README). This repeats the frozen fit exactly."""
     g = pd.read_csv(G.DATA / "grid_Aachen_2025.csv.gz")
     q = d[d.cell.isin(set(G._label(g.x, g.y, G.CELL)))]
-    X = G.design(q)
+    X = G.design(q.assign(built_1km=q.built_1km_tiled))
     assert len(q) == 150, len(q)
     for m in frozen:
         assert np.allclose(G.fit(X[m], q.obs.to_numpy()), frozen[m], rtol=1e-6), m

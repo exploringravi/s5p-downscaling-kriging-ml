@@ -1,7 +1,7 @@
 """
 make_fig_ground.py
 
-Figure 7: the NO2 maps against ground measurements. Run ground_tests.py first.
+Figure 5: the NO2 maps against ground measurements. Run ground_tests.py first.
 
 Usage: python scripts/make_fig_ground.py
 """
@@ -27,7 +27,7 @@ plt.rcParams.update({
 
 
 def panel_a(ax):
-    O, M = [], []
+    O, M, C = [], [], []
     for region, (col, mk) in REGION.items():
         d = G.frame(region, 2025)
         d = d[d.groupby("cell").obs.transform("size") > 1]
@@ -35,17 +35,33 @@ def panel_a(ax):
         o, m = d.obs - g.obs.transform("mean"), d.rf_no2 - g.rf_no2.transform("mean")
         O.append(o)
         M.append(m)
-        ax.scatter(m, o, s=12, color=col, marker=mk, edgecolor="white", lw=0.35, label=f"{region} ({len(d)})", zorder=3)
-    O, M = np.concatenate(O), np.concatenate(M)
-    x = np.array([M.min(), M.max()])
-    ax.plot(x, (O @ M) / (M @ M) * x, color=INK, lw=1.3, zorder=4)
+        C.append((region + d.cell).to_numpy())
+        ax.scatter(m, o, s=10, color=col, marker=mk, edgecolor="none", alpha=0.4, label=f"{region} ({len(d)})", zorder=3)
+    O, M, C = np.concatenate(O), np.concatenate(M), np.concatenate(C)
+    # means of six groups with equal numbers of sites; intervals from resampling cells
+    group = pd.qcut(M, 6, labels=False)
+    rng, cells = np.random.default_rng(3), np.unique(C)
+    members = [np.flatnonzero(C == c) for c in cells]
+    boot = np.full((G.N_BOOT, 6), np.nan)
+    for b in range(G.N_BOOT):
+        i = np.concatenate([members[k] for k in rng.integers(0, len(cells), len(cells))])
+        boot[b] = pd.Series(O[i]).groupby(group[i]).mean().reindex(range(6)).to_numpy()
+    x = np.array([M[group == k].mean() for k in range(6)])
+    y = np.array([O[group == k].mean() for k in range(6)])
+    lo, hi = np.nanpercentile(boot, [2.5, 97.5], axis=0)
+    span = np.array([M.min(), M.max()])
+    ax.plot(span, (O @ M) / (M @ M) * span, color=INK, lw=1, ls="--", zorder=4)
+    ax.vlines(x, lo, hi, color=INK, lw=2, zorder=5)
+    ax.scatter(x, y, s=20, color=INK, marker="D", edgecolor="white", lw=0.7, zorder=6, label="Group mean, 95% interval")
     ax.axhline(0, color=LINE, lw=0.8, zorder=0)
     ax.axvline(0, color=LINE, lw=0.8, zorder=0)
+    r = np.corrcoef(O, M)[0, 1]
+    ax.text(0.98, 0.03, f"r = {r:.2f}, {len(O)} sites", transform=ax.transAxes, ha="right", fontsize=8)
     ax.set_xlabel("100 m map, deviation from cell mean (µmol m$^{-2}$)")
     ax.set_ylabel("Measured NO$_2$, deviation\nfrom cell mean (µg m$^{-3}$)")
     ax.set_title("(a) Sites sharing a 7 km cell, 2025")
-    ax.set_ylim(O.min() - 1.5, O.max() + 7)
-    ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2, handletextpad=0.1, columnspacing=0.6, borderaxespad=0)
+    ax.set_ylim(O.min() - 2.5, O.max() + 7)
+    ax.legend(frameon=False, fontsize=7.3, loc="upper left", ncol=2, handletextpad=0.1, columnspacing=0.6, borderaxespad=0)
 
 
 def panel_b(ax):
@@ -101,4 +117,4 @@ if __name__ == "__main__":
     panel_c(fig.add_subplot(grid[1, :]))
     out = G.OUT / "figures"
     out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / "fig7_ground_tests.png", dpi=300, facecolor="white")
+    fig.savefig(out / "fig_ground_tests.png", dpi=300, facecolor="white")

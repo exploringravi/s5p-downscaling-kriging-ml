@@ -158,6 +158,9 @@ def variance_table():
     return df
 
 
+HOTLINE = "#00a8e8"   # outline of the top 10% of pixels
+
+
 def pad_square(a):
     h, w = a.shape
     n = int(max(h, w) * 1.08)
@@ -200,7 +203,7 @@ def fig_index_maps():
             ax.contour(np.isfinite(a).astype(float), levels=[0.5], colors="#4a4a4a", linewidths=0.6)
             hot = a >= np.nanpercentile(a, 90)
             ax.contour(np.where(np.isfinite(a), hot.astype(float), np.nan), levels=[0.5],
-                       colors="black", linewidths=0.7)
+                       colors=HOTLINE, linewidths=0.6)
             ax.set_xticks([]); ax.set_yticks([])
             for s_ in ax.spines.values():
                 s_.set_visible(False)
@@ -211,7 +214,7 @@ def fig_index_maps():
             mapbar(ax, a, 2 if c == "Limassol" else 5)
     cax = fig.add_subplot(gs[2, :])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
-    cb.set_label("Relative hotspot index, pooled scale (black outlines: top 10% of each map)", fontsize=10)
+    cb.set_label("Relative hotspot index, pooled scale (blue outlines: top 10% of each map)", fontsize=10)
     cb.ax.tick_params(labelsize=9)
     fig.savefig(FIG / "fig5_index_maps.png", dpi=300, facecolor="white")
     plt.close(fig)
@@ -251,7 +254,7 @@ def fig_resolution(period="winter2025"):
             ax.contour(np.isfinite(a).astype(float), levels=[0.5], colors="#4a4a4a", linewidths=0.6)
             hot = a >= np.nanpercentile(a, 90)
             ax.contour(np.where(np.isfinite(a), hot.astype(float), np.nan), levels=[0.5],
-                       colors="black", linewidths=0.8)
+                       colors=HOTLINE, linewidths=0.6)
             ax.set_xticks([]); ax.set_yticks([])
             for sp in ax.spines.values():
                 sp.set_visible(False)
@@ -265,7 +268,7 @@ def fig_resolution(period="winter2025"):
             mapbar(ax, a, km)
     cax = fig.add_subplot(gs[2, :])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
-    cb.set_label("Relative hotspot index, winter 2025/26 (black outlines: top 10% of each map)", fontsize=10)
+    cb.set_label("Relative hotspot index, winter 2025/26 (blue outlines: top 10% of each map)", fontsize=10)
     cb.ax.tick_params(labelsize=9)
     fig.savefig(FIG / "fig_resolution_cities.png", dpi=300, facecolor="white")
     plt.close(fig)

@@ -433,6 +433,7 @@ def static_images(c, tile):
 
     a = ee.Image.cat([
         built_s.rename("built_frac"),
+        # computed inside the tile, so windows are cut at its edge; see export_built_layer.py
         focal_mean_native(built_s, 1000).rename("built_frac_1km"),
         built_v.rename("built_vol_nres"),
         pop.rename("pop"),

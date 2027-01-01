@@ -103,31 +103,30 @@ ax.legend(ncol=5, fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.27),
 axs = sub[1].subplots(1, 3, sharey=True)
 deg["factor"] = (deg.coarse_km / deg.fine_km).round().astype(int)
 piv = deg.pivot_table(index=["city", "target", "factor"], columns="model", values="rmse")
+TOP = 90
 for ax, t in zip(axs, TARGETS):
-    for m, key in [("rf", "rf_residual"), ("gbt", "gbt_residual"), ("lin", "lin_residual")]:
+    for k, (m, key) in enumerate([("rf", "rf_residual"), ("gbt", "gbt_residual"), ("lin", "lin_residual")]):
         name, col, mk = MODELS[m]
-        for c, ls in zip(CITIES, ["-", "--", ":"]):
+        for i, c in enumerate(CITIES):
             e = piv.loc[(c, t)]
-            y = (e[key] / e["bilinear"] - 1) * 100
-            ax.plot(e.index, np.clip(y, -40, 100), color=col, ls=ls, marker=mk, ms=3.4, lw=1.1,
-                    markeredgecolor="white", markeredgewidth=0.4, zorder=3)
-    for c in CITIES:
-        e = HO[(HO.target == t) & (HO.city == c)].sort_values("factor")
-        ax.plot(e.factor, np.clip(e.rel_pct, -40, 100), ls="none", marker="o", ms=6, mfc="none", mec=INK, mew=0.9, zorder=4)
-    ax.axhline(0, color=INK, lw=0.9, zorder=2)
-    ax.axhspan(-2, 2, color="#f0efec", zorder=0)
+            y = np.sort(((e[key] / e["bilinear"] - 1) * 100).to_numpy())      # factors 2, 3 and 4
+            x = i + (k - 1) * 0.24
+            if y[1] > TOP:                                                     # off the scale: arrow at the top
+                ax.annotate("", xy=(x, TOP), xytext=(x, TOP - 22), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.5))
+                continue
+            ax.plot([x, x], [y[0], min(y[2], TOP)], color=col, lw=2.2, alpha=0.45, solid_capstyle="round", zorder=2)
+            ax.plot(x, y[1], ls="none", marker=mk, ms=6.2, color=col, markeredgecolor="white", markeredgewidth=0.6, zorder=3)
+    ax.axhline(0, color=INK, lw=0.9, zorder=1)
+    ax.axhspan(-2, 2, color="#e9e8e4", zorder=0)
     ax.set_title(TL[t], fontsize=10)
-    ax.set_xticks([2, 3, 4])
-    ax.set_xlabel("Aggregation factor")
+    ax.set_xticks(range(3), CITIES)
+    ax.set_xlim(-0.55, 2.55)
     ax.grid(axis="y", color=GRID, lw=0.6, zorder=0)
-axs[0].set_ylim(-40, 100)
+axs[0].set_ylim(-25, TOP)
 axs[0].set_ylabel("RMSE vs bilinear (%)")
-h = [Line2D([], [], color=MODELS[m][1], marker=MODELS[m][2], lw=1.1, label=MODELS[m][0]) for m in ["rf", "gbt", "lin"]]
-h += [Line2D([], [], ls="none", marker="o", mfc="none", mec=INK, ms=6, label="RF, held out")]
-h += [Line2D([], [], color=INK2, ls=ls, lw=1.1, label=c) for c, ls in zip(CITIES, ["-", "--", ":"])]
-sub[1].legend(handles=h, ncol=4, fontsize=8, loc="outside lower center")
-sub[1].suptitle("(b) Degradation test with the bilinear residual; below 0 beats bilinear, grey band = tie (±2%)",
-                x=0.01, ha="left", fontsize=10, fontweight="bold")
+h = [Line2D([], [], color=MODELS[m][1], marker=MODELS[m][2], ms=6, lw=2, label=MODELS[m][0]) for m in ["rf", "gbt", "lin"]]
+sub[1].legend(handles=h, ncol=3, fontsize=8.5, loc="outside lower center")
+sub[1].suptitle("(b) Degradation test: below 0 beats bilinear interpolation", x=0.01, ha="left", fontsize=10, fontweight="bold")
 fig.savefig(OUT / "fig_models_scales.png", dpi=300)
 plt.close(fig)
 

@@ -9,5 +9,5 @@ authors:
     orcid: "https://orcid.org/0000-0003-1195-2464"
   # TODO: add the co-authors here, in the order of the paper
 license: MIT
-version: "1.0.0"
+version: "1.1.0"
 # TODO after the Zenodo release: add   doi: 10.5281/zenodo.XXXXXXX   and   date-released: YYYY-MM-DD
